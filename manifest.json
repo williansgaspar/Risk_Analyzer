@@ -1,0 +1,27 @@
+{
+  "name": "Analisador de Risco PPA · ACL · Lei 14.133",
+  "short_name": "PPA Risk ACL",
+  "description": "Ferramenta de análise de riscos de PPAs no Ambiente de Contratação Livre para Entes Públicos — Lei 14.133/2021",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#04090f",
+  "theme_color": "#04090f",
+  "orientation": "portrait-primary",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='32' fill='%2304090f'/%3E%3Crect x='1' y='1' width='190' height='190' rx='31' fill='none' stroke='%2300e676' stroke-width='2' opacity='.4'/%3E%3Cpolygon points='110,20 60,100 92,100 72,172 142,88 108,88' fill='%2300e676'/%3E%3Ctext x='96' y='188' text-anchor='middle' font-family='monospace' font-size='13' fill='%233d6080'%3EACL%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='80' fill='%2304090f'/%3E%3Crect x='2' y='2' width='508' height='508' rx='79' fill='none' stroke='%2300e676' stroke-width='4' opacity='.4'/%3E%3Cpolygon points='290,52 158,266 244,266 192,460 378,234 288,234' fill='%2300e676'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["government", "utilities", "productivity"],
+  "prefer_related_applications": false
+}

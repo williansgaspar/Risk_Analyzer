@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#04090f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PPA Risk ACL">
+<link rel="manifest" href="manifest.json">
+<title>PPA Risk ACL · Lei 14.133</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600;700;800&family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#04090f;--surf:#09121e;--card:#0e1d2e;--card2:#142540;
+  --b0:#1c3352;--b1:#254870;
+  --green:#00e676;--greens:#00b860;
+  --gold:#ffc107;--golds:#e6a800;
+  --blue:#4da3ff;--purple:#a78bfa;--red:#ff5252;--cyan:#22d3ee;
+  --amber:#fbbf24;--orange:#ff9800;
+  --tx:#dce9f5;--txs:#7fa3c0;--txd:#3d6080;
+  --ft:'Crimson Pro',Georgia,serif;
+  --fm:'Space Mono','Courier New',monospace;
+  --fb:'DM Sans',system-ui,sans-serif;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:14px;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font-family:var(--fb);min-height:100vh;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button{cursor:pointer;font-family:inherit}
+input,select{font-family:inherit;color:var(--tx)}
+select option{background:var(--card)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--b0);border-radius:99px}
+
+/* ── LAYOUT ────────────────────────────────────────── */
+#root{display:flex;flex-direction:column;min-height:100vh}
+
+.hdr{
+  background:linear-gradient(135deg,var(--surf) 0%,var(--card) 60%,#0a1522 100%);
+  border-bottom:1px solid var(--b0);
+  padding:calc(12px + var(--safe-top)) 16px 12px;
+  position:sticky;top:0;z-index:100;
+}
+.hdr-inner{display:flex;align-items:center;gap:12px}
+.hdr-icon{
+  width:38px;height:38px;border-radius:10px;flex-shrink:0;
+  background:rgba(0,230,118,.12);border:1px solid rgba(0,230,118,.3);
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+}
+.hdr-text{flex:1;min-width:0}
+.hdr-eyebrow{font:700 9px/1 var(--fm);color:var(--txd);letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px}
+.hdr-title{font:800 18px/1.1 var(--ft);letter-spacing:.01em;background:linear-gradient(135deg,var(--tx) 30%,var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hdr-badge{
+  flex-shrink:0;border-radius:10px;padding:8px 12px;text-align:center;
+  border:1px solid var(--b0);background:rgba(255,255,255,.03);
+}
+.hdr-badge.risk-low{border-color:rgba(0,230,118,.4);background:rgba(0,230,118,.08)}
+.hdr-badge.risk-mod{border-color:rgba(255,193,7,.4);background:rgba(255,193,7,.08)}
+.hdr-badge.risk-hi{border-color:rgba(255,152,0,.4);background:rgba(255,152,0,.08)}
+.hdr-badge.risk-crit{border-color:rgba(255,82,82,.4);background:rgba(255,82,82,.08)}
+.hdr-badge-label{font:400 8px/1 var(--fm);color:var(--txd);letter-spacing:.1em}
+.hdr-badge-score{font:800 20px/1.1 var(--fm)}
+.hdr-badge-level{font:700 10px/1 var(--fm);margin-top:2px}
+
+.prog-strip{padding:8px 16px 0;display:flex;gap:8px;align-items:center}
+.prog-bar-wrap{flex:1;background:rgba(255,255,255,.06);border-radius:99px;height:3px;overflow:hidden}
+.prog-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--greens),var(--green));transition:width .5s ease;box-shadow:0 0 6px rgba(0,230,118,.5)}
+.prog-label{font:400 9px/1 var(--fm);color:var(--txd);white-space:nowrap}
+
+/* ── TAB BAR ───────────────────────────────────────── */
+.tabbar{
+  background:var(--surf);border-bottom:1px solid var(--b0);
+  overflow-x:auto;overflow-y:hidden;
+  display:flex;gap:0;padding:0 8px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  position:sticky;top:var(--hdr-h,80px);z-index:99;
+}
+.tabbar::-webkit-scrollbar{display:none}
+.tab-btn{
+  display:flex;align-items:center;gap:5px;flex-shrink:0;
+  padding:12px 12px 10px;border:none;background:none;
+  font:400 10px/1 var(--fm);letter-spacing:.04em;
+  color:var(--txd);border-bottom:2px solid transparent;
+  white-space:nowrap;transition:all .15s;margin-bottom:-1px;
+}
+.tab-btn.active{font-weight:700;border-bottom-color:currentColor}
+.tab-chip{
+  font:700 9px/1 var(--fm);padding:2px 5px;border-radius:3px;
+}
+
+/* ── CONTENT ───────────────────────────────────────── */
+.content{padding:16px 14px calc(24px + var(--safe-bot));flex:1}
+
+/* ── CARDS ─────────────────────────────────────────── */
+.section-card{
+  background:var(--card);border:1px solid var(--b0);
+  border-radius:12px;padding:16px;margin-bottom:14px;
+}
+.section-title{font:700 15px/1.2 var(--ft);letter-spacing:.02em;margin-bottom:12px}
+
+/* ── CATEGORY HEADER ───────────────────────────────── */
+.cat-header{
+  background:var(--card);border-radius:12px;padding:14px;margin-bottom:14px;
+  border:1px solid var(--b0);
+  display:flex;align-items:center;gap:14px;
+}
+.cat-header-info{flex:1;min-width:0}
+.cat-header-name{font:700 15px/1.2 var(--ft);display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px}
+.cat-header-desc{font-size:11px;color:var(--txs);margin-bottom:8px}
+.cat-header-prog{display:flex;align-items:center;gap:8px}
+.cat-header-right{text-align:right;flex-shrink:0}
+.cat-header-peso-label{font:400 9px/1 var(--fm);color:var(--txd)}
+.cat-header-peso{font:800 22px/1 var(--fm)}
+
+/* ── SCORE CIRCLE ──────────────────────────────────── */
+.score-circle-wrap{position:relative;flex-shrink:0}
+.score-circle-wrap svg{display:block}
+.score-circle-text{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+}
+.score-circle-num{font:800 16px/1 var(--fm)}
+.score-circle-lbl{font:400 8px/1 var(--fm);color:var(--txd);letter-spacing:.08em;margin-top:2px}
+
+/* ── BADGE ─────────────────────────────────────────── */
+.badge{
+  display:inline-block;padding:2px 7px;border-radius:4px;
+  font:700 9px/1.4 var(--fm);letter-spacing:.08em;
+  border:1px solid currentColor;opacity:.9;
+}
+
+/* ── QUESTION CARD ─────────────────────────────────── */
+.q-card{
+  background:var(--card);border:1px solid var(--b0);
+  border-radius:10px;padding:12px 13px;margin-bottom:10px;
+  transition:border-color .2s;
+}
+.q-card.answered{border-color:var(--b1)}
+.q-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px}
+.q-ref{font:400 9px/1.4 var(--fm);color:var(--txd)}
+.q-texto{font-size:12.5px;line-height:1.55;color:var(--tx);margin-bottom:8px}
+.q-hint-btn{
+  background:none;border:none;padding:0;
+  font:400 9px/1 var(--fm);color:var(--txd);letter-spacing:.06em;
+}
+.q-hint{
+  margin-top:8px;padding:9px 11px;
+  background:rgba(255,255,255,.03);border-radius:6px;
+  border-left:2.5px solid var(--gold);
+}
+.q-hint-text{font-size:11px;color:var(--txs);line-height:1.6}
+.q-btns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.q-opt{
+  padding:7px 14px;border-radius:7px;font:700 10px/1 var(--fm);
+  letter-spacing:.08em;border:1.5px solid var(--b0);background:transparent;
+  color:var(--txd);transition:all .15s;min-height:34px;
+}
+.q-opt.sel{border-color:currentColor}
+
+/* ── FORM ──────────────────────────────────────────── */
+.form-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:480px){.form-grid{grid-template-columns:1fr 1fr}}
+.field{display:flex;flex-direction:column;gap:5px}
+.field-label{font:700 9px/1 var(--fm);color:var(--txd);letter-spacing:.1em;text-transform:uppercase}
+.field-input,.field-select{
+  background:var(--card);border:1px solid var(--b0);border-radius:7px;
+  padding:10px 12px;color:var(--tx);font:500 13px/1 var(--fb);
+  outline:none;transition:border-color .2s;width:100%;
+  -webkit-appearance:none;appearance:none;min-height:42px;
+}
+.field-input:focus,.field-select:focus{border-color:var(--blue)}
+.field-select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%233d6080' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+
+.notice{
+  background:rgba(0,230,118,.05);border:1px solid rgba(0,230,118,.2);
+  border-radius:8px;padding:12px 13px;font-size:11.5px;color:var(--txs);line-height:1.65;
+}
+.notice strong{color:var(--green)}
+
+/* ── RESULT ────────────────────────────────────────── */
+.result-hero{
+  background:var(--card);border-radius:14px;padding:20px;margin-bottom:14px;
+  display:flex;align-items:center;gap:18px;border:1.5px solid var(--b0);
+}
+.result-hero-info{flex:1;min-width:0}
+.result-hero-eyebrow{font:400 9px/1 var(--fm);color:var(--txd);letter-spacing:.12em;margin-bottom:4px}
+.result-hero-level{font:800 26px/1 var(--ft);letter-spacing:.02em}
+.result-hero-sub{font-size:12px;color:var(--txs);margin-top:5px}
+.result-hero-prog{margin-top:10px}
+.result-hero-meta{font:400 10px/1 var(--fm);color:var(--txd);margin-top:5px}
+
+.cats-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:14px}
+@media(min-width:480px){.cats-grid{grid-template-columns:1fr 1fr}}
+.cat-result-card{
+  background:var(--card);border-radius:10px;padding:13px;
+  border:1px solid var(--b0);
+}
+.cat-result-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.cat-result-name{font:700 13px/1.2 var(--fb)}
+.cat-result-peso{font:400 9px/1 var(--fm);color:var(--txd);margin-top:2px}
+.cat-result-score{font:800 20px/1 var(--fm);text-align:right}
+.cat-result-count{font:400 9px/1 var(--fm);color:var(--txd);margin-top:6px}
+
+.alert-section{margin-bottom:14px}
+.alert-section-title{font:700 13px/1.2 var(--fb);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.alert-item{
+  border-radius:8px;padding:11px 12px;margin-bottom:7px;border:1px solid;
+}
+.alert-item-meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:5px}
+.alert-item-cat{font:400 9px/1 var(--fm);color:var(--txd)}
+.alert-item-q{font-size:12.5px;line-height:1.5;color:var(--tx);margin-bottom:3px}
+.alert-item-ref{font:400 9px/1 var(--fm);color:var(--txd)}
+
+.legend{background:var(--card);border:1px solid var(--b0);border-radius:10px;padding:14px}
+.legend-title{font:700 9px/1 var(--fm);letter-spacing:.1em;color:var(--txd);margin-bottom:10px}
+.legend-item{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
+.legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0;margin-top:2px}
+.legend-lbl{font:700 10px/1 var(--fm)}
+.legend-range{font:400 10px/1 var(--fm);color:var(--txd)}
+.legend-desc{font-size:11px;color:var(--txs);margin-top:2px}
+
+/* ── NAV ARROWS ────────────────────────────────────── */
+.nav-arrows{display:flex;justify-content:space-between;margin-top:20px;gap:8px}
+.nav-btn{
+  padding:10px 18px;border-radius:8px;font:700 11px/1 var(--fm);
+  letter-spacing:.06em;min-height:42px;border:1.5px solid var(--b0);
+  background:transparent;color:var(--txs);transition:all .15s;
+}
+.nav-btn.next{
+  background:linear-gradient(135deg,var(--greens),var(--green));
+  border:none;color:#000;box-shadow:0 0 16px rgba(0,230,118,.3);
+}
+
+/* ── BAR ───────────────────────────────────────────── */
+.bar{background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden}
+.bar-fill{border-radius:99px;transition:width .6s cubic-bezier(.4,0,.2,1);box-shadow:0 0 6px currentColor}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+// ════════════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════════════
+const IMPACTO_COLOR = {CRÍTICO:'#ff5252',ALTO:'#fbbf24',MÉDIO:'#a78bfa',BAIXO:'#00e676'};
+const RESP = [
+  {v:'sim',    lbl:'SIM',     c:'#00e676', sc:0},
+  {v:'parcial',lbl:'PARCIAL', c:'#ffc107', sc:1},
+  {v:'nao',    lbl:'NÃO',    c:'#ff5252', sc:2},
+  {v:'na',     lbl:'N/A',    c:'#3d6080', sc:0},
+];
+const DADOS_FIELDS = [
+  {k:'entidade',   lbl:'Entidade Pública',              type:'text'},
+  {k:'cnpj',       lbl:'CNPJ da Entidade',              type:'text'},
+  {k:'numProcesso',lbl:'Nº do Processo Licitatório',    type:'text'},
+  {k:'numContrato',lbl:'Nº do Contrato',                type:'text'},
+  {k:'comercializador',lbl:'Comercializador de Energia',type:'text'},
+  {k:'cnpjComerc', lbl:'CNPJ do Comercializador',       type:'text'},
+  {k:'tipoEnergia',lbl:'Tipo/Fonte de Energia',         type:'select',
+   opts:['Incentivada I5 (PCH/UFV/EOL)','Incentivada I1 (Biomassa)','Convencional','Específica (Hidro ACL)']},
+  {k:'submercado', lbl:'Submercado',                    type:'select',
+   opts:['Sudeste/Centro-Oeste (SE/CO)','Sul (S)','Nordeste (NE)','Norte (N)']},
+  {k:'volumeMWh',  lbl:'Volume Contratado (MWh/ano)',   type:'number'},
+  {k:'precoMWh',   lbl:'Preço da Energia (R$/MWh)',     type:'number'},
+  {k:'prazoMeses', lbl:'Prazo do Contrato (meses)',     type:'number'},
+  {k:'dataInicio', lbl:'Início do Fornecimento',        type:'date'},
+  {k:'dataFim',    lbl:'Término do Contrato',           type:'date'},
+  {k:'modalidade', lbl:'Modalidade Licitatória',        type:'select',
+   opts:['Pregão Eletrônico','Concorrência','Dispensa de Licitação','Inexigibilidade']},
+  {k:'valorTotal', lbl:'Valor Total Estimado (R$)',     type:'number'},
+  {k:'unidades',   lbl:'Unidade(s) Consumidora(s)',     type:'text'},
+  {k:'distribuidora',lbl:'Distribuidora Local',         type:'select',
+   opts:['Light S/A','Enel Rio','Neoenergia','CPFL','Elektro','Outra']},
+  {k:'analista',   lbl:'Analista Responsável',          type:'text'},
+];
+const CATS = [
+  {
+    id:'juridico',label:'Jurídico-Licitatório',icon:'⚖️',peso:.25,color:'#4da3ff',
+    desc:'Conformidade com a Lei 14.133/2021 e legislação correlata',
+    qs:[
+      {id:'j1',imp:'CRÍTICO',txt:'A modalidade licitatória adotada é Pregão Eletrônico ou Concorrência?',ref:'Art. 28, II e III — Lei 14.133/2021',dica:'Pregão Eletrônico para objetos comuns; Concorrência para complexos. Ambas adequadas para PPAs de energia.'},
+      {id:'j2',imp:'ALTO',txt:'O prazo de vigência do contrato não excede 10 anos (serviço de natureza contínua)?',ref:'Art. 106, §1º, II — Lei 14.133/2021',dica:'A Lei 14.133 permite até 10 anos para fornecimento contínuo essencial. Prazos maiores exigem justificativa extraordinária e aprovação superior.'},
+      {id:'j3',imp:'CRÍTICO',txt:'Foi elaborado Estudo Técnico Preliminar (ETP) demonstrando vantajosidade do ACL frente ao ACR?',ref:'Art. 18 — Lei 14.133/2021',dica:'ETP obrigatório. Deve incluir: comparativo ACL vs ACR, economia líquida de encargos, viabilidade técnica e jurídica.'},
+      {id:'j4',imp:'ALTO',txt:'A Matriz de Riscos contratual está prevista no edital e no instrumento do contrato?',ref:'Art. 22, XII c/c Art. 103 — Lei 14.133/2021',dica:'Obrigatória. Deve distribuir: risco PLD, inadimplência, variação regulatória, força maior, interrupção de fornecimento.'},
+      {id:'j5',imp:'CRÍTICO',txt:'O comercializador de energia possui Autorização ANEEL vigente e válida?',ref:'REN ANEEL 876/2020',dica:'Verificar no site da ANEEL (Agentes Autorizados). Contrato com empresa não autorizada é nulo e gera responsabilidade ao gestor.'},
+      {id:'j6',imp:'ALTO',txt:'Gestor e Fiscal do contrato foram formalmente designados por ato administrativo antes do início da execução?',ref:'Art. 117 — Lei 14.133/2021',dica:'Designação por portaria ou ato equivalente. O fiscal técnico precisa ter conhecimento sobre o ACL, CCEE e regulação ANEEL.'},
+      {id:'j7',imp:'MÉDIO',txt:'Há previsão de garantia contratual no instrumento (seguro-garantia, carta fiança ou performance bond)?',ref:'Art. 96 — Lei 14.133/2021',dica:'Recomenda-se 5% do valor total. A garantia deve cobrir inadimplemento no fornecimento e eventualidades financeiras.'},
+      {id:'j8',imp:'ALTO',txt:'A regularidade fiscal, trabalhista e previdenciária do comercializador foi verificada no momento da contratação?',ref:'Art. 68 e 69 — Lei 14.133/2021',dica:'Certidões: FGTS, INSS, Receita Federal, Trabalhista, Estadual/Municipal. Verificar também situação CCEE e ANEEL.'},
+      {id:'j9',imp:'MÉDIO',txt:'O contrato está publicado/registrado no PNCP (Portal Nacional de Contratações Públicas)?',ref:'Art. 94 — Lei 14.133/2021',dica:'Publicação no PNCP é condição de eficácia. Ausência pode ensejar impugnação e questionamento pelo controle externo (TCE/TCU).'},
+      {id:'j10',imp:'ALTO',txt:'A justificativa de escolha do ACL e do fornecedor está formalizada nos autos do processo licitatório?',ref:'Art. 72, VIII — Lei 14.133/2021',dica:'Autos devem conter: motivação, ETP, TR/PB, análise jurídica, pesquisa de mercado e demonstração de interesse público.'},
+    ]
+  },
+  {
+    id:'regulatorio',label:'Regulatório-Energético',icon:'⚡',peso:.25,color:'#00e676',
+    desc:'Conformidade com regulação ANEEL/CCEE e especificidades do ACL',
+    qs:[
+      {id:'r1',imp:'CRÍTICO',txt:'O ente público está habilitado na CCEE ou é representado por agente habilitado (procurador)?',ref:'REN ANEEL 876/2020 / Regras CCEE',dica:'Entes públicos podem ser Consumidor Livre representado por agente (comercializadora ou gerador). Verificar contrato de representação CCEE.'},
+      {id:'r2',imp:'CRÍTICO',txt:'O comercializador é Agente Comercializador registrado e ativo na CCEE?',ref:'Regras de Comercialização CCEE',dica:'Consultar o site da CCEE (Agentes > Comercializadores) para verificar atividade e regularidade cadastral.'},
+      {id:'r3',imp:'CRÍTICO',txt:'A energia contratada é classificada como Incentivada Fonte 50 (I5), garantindo 50% de desconto na TUSD/TUST?',ref:'Art. 26, §1º — Lei 9.427/1996 c/c Lei 13.203/2015',dica:'Para unidades com demanda ≥ 500 kW, energia I5 garante 50% de desconto na TUSD. DEVE estar especificado no contrato de compra.'},
+      {id:'r4',imp:'ALTO',txt:'O tipo, fonte e percentual de desconto TUSD/TUST da energia estão especificados no contrato de compra de energia?',ref:'REN ANEEL 876/2020',dica:'Sem especificação expressa no contrato, a distribuidora pode negar o desconto. Cláusula específica é essencial para garantir o benefício.'},
+      {id:'r5',imp:'ALTO',txt:'A distribuidora local foi notificada com antecedência mínima exigida antes da migração (90 a 180 dias)?',ref:'REN ANEEL 454/2011 / REN ANEEL 1000/2021',dica:'O prazo varia por distribuidora. Light/Enel Rio: mínimo 90 dias. Notificação tardia pode atrasar a migração em até 12 meses.'},
+      {id:'r6',imp:'ALTO',txt:'O Contrato de Uso do Sistema de Distribuição (CUSD/CCEAL) está vigente e foi adequado para o perfil ACL?',ref:'REN ANEEL 1000/2021',dica:'No ACL, o CUSD é cobrado pela distribuidora. A demanda contratada no CUSD deve ser revisada e alinhada com a estratégia do ACL.'},
+      {id:'r7',imp:'CRÍTICO',txt:'O ponto de medição possui medidor telemétrico (telegestionado) homologado e instalado pela distribuidora?',ref:'REN ANEEL 502/2012 / REN ANEEL 1000/2021',dica:'Sem medidor telemétrico, a migração para ACL não pode ser efetivada. Custo de instalação é do consumidor e pode levar meses.'},
+      {id:'r8',imp:'ALTO',txt:'A sazonalização mensal do contrato foi definida e está adequada ao perfil histórico de consumo?',ref:'Regras de Comercialização CCEE — Módulo 6',dica:'Sazonalização distribui o MWh anual em montantes mensais. Inadequada gera exposição ao PLD — risco de liquidação financeira.'},
+      {id:'r9',imp:'MÉDIO',txt:'A flexibilidade de volume contratual (percentual acima/abaixo do perfil) está prevista e é adequada?',ref:'Regras CCEE — Contratos de Compra e Venda de Energia',dica:'Recomenda-se ±10% a ±20%. Menor flexibilidade aumenta risco de desvio e exposição ao PLD.'},
+      {id:'r10',imp:'ALTO',txt:'O submercado previsto no contrato de energia corresponde ao submercado da unidade consumidora?',ref:'CCEE — Regras de Comercialização',dica:'Rio de Janeiro = Submercado SE/CO. Contrato em submercado diferente gera diferença liquidada pelo PLD — custo imprevisto.'},
+    ]
+  },
+  {
+    id:'mercado',label:'Mercado & Preço',icon:'📈',peso:.20,color:'#ffc107',
+    desc:'Riscos relacionados à formação de preço e exposição ao mercado',
+    qs:[
+      {id:'m1',imp:'CRÍTICO',txt:'Foi realizado estudo comparativo ACL vs ACR documentado, com projeção de economia líquida?',ref:'Art. 18 — Lei 14.133/2021 (ETP)',dica:'O estudo deve considerar: preço ACL, TUSD com desconto I5, encargos setoriais (CCEE, ESS, EER, TFSEE) vs. tarifa ACR completa.'},
+      {id:'m2',imp:'CRÍTICO',txt:'O estudo de economia aplicou corretamente o desconto de 50% na TUSD para energia incentivada I5?',ref:'Art. 26, §1º — Lei 9.427/1996',dica:'ATENÇÃO: relatórios de comercializadoras frequentemente omitem este desconto. O benefício deve ser explicitamente computado na economia real.'},
+      {id:'m3',imp:'ALTO',txt:'O mecanismo de reajuste/indexação do preço da energia está claramente definido no contrato?',ref:'Art. 92, V — Lei 14.133/2021',dica:'Definir: índice (IPCA, IGP-M ou fixo), periodicidade, base de cálculo e parcelas sujeitas ao reajuste.'},
+      {id:'m4',imp:'ALTO',txt:'O volume de energia contratado cobre a carga projetada, evitando exposição ao PLD?',ref:'Regras CCEE — Contabilização',dica:'Subcontratação = exposição ao PLD (pode ser altíssimo em períodos de seca). Supercontratação = posição credora no PLD.'},
+      {id:'m5',imp:'MÉDIO',txt:'O prazo do contrato (lock-in de preço fixo) está adequado à estratégia de gestão de risco do ente público?',ref:'Estratégia de contratação — Ente Público',dica:'Para ente público, prazo de 3 a 5 anos com preço fixo é usualmente adequado. Contratos mais longos exigem cláusula de revisão.'},
+      {id:'m6',imp:'MÉDIO',txt:'O spread de comercialização foi avaliado e está dentro da faixa de mercado (benchmarking com ≥ 3 cotações)?',ref:'Art. 18, III — Lei 14.133/2021',dica:'O ETP deve conter pesquisa de mercado com pelo menos 3 cotações de comercializadores para embasar o preço de referência.'},
+      {id:'m7',imp:'MÉDIO',txt:'Os encargos de liquidação financeira na CCEE foram quantificados e incluídos no custo total do ACL?',ref:'Regras CCEE — Encargos Setoriais',dica:'Encargos: taxa CCEE, ESS, EER, TFSEE. São cobrados sobre o consumo e devem compor o custo total para comparação justa com ACR.'},
+      {id:'m8',imp:'ALTO',txt:'Há cláusula de revisão de preço ou equilíbrio econômico-financeiro em caso de alteração regulatória significativa?',ref:'Art. 124, II, "d" — Lei 14.133/2021',dica:'Mudanças como extinção do desconto TUSD para I5 ou novo encargo setorial devem ensejar revisão. Protege ambas as partes.'},
+    ]
+  },
+  {
+    id:'operacional',label:'Operacional',icon:'🔧',peso:.15,color:'#a78bfa',
+    desc:'Riscos de gestão técnica e operacional do contrato de energia',
+    qs:[
+      {id:'o1',imp:'ALTO',txt:'O perfil de carga foi levantado com base em histórico de pelo menos 12 meses de consumo real?',ref:'Boas práticas — Contratação ACL para Entes Públicos',dica:'Hospitais têm perfil estável, mas sazonalidade e crescimento devem ser considerados. Usar dados da distribuidora (12 meses).'},
+      {id:'o2',imp:'MÉDIO',txt:'A demanda contratada no CUSD está dimensionada para minimizar risco de ultrapassagem?',ref:'REN ANEEL 1000/2021 — Cláusulas de demanda',dica:'Ultrapassagem é cobrada com acréscimo de 100%. Revisão anual da demanda contratada é recomendada.'},
+      {id:'o3',imp:'ALTO',txt:'Há procedimento interno para monitoramento mensal do consumo vs. montante contratado (MCSD)?',ref:'Art. 117 — Lei 14.133/2021',dica:'O fiscal deve monitorar mensalmente o desvio entre consumo real e MCSD. Desvio acumulado pode gerar liquidação financeira no PLD.'},
+      {id:'o4',imp:'ALTO',txt:'Os encargos de uso da rede e setoriais (TUSD, TUST, CCEE, ESS, EER) estão mapeados e previstos no orçamento?',ref:'REN ANEEL 1000/2021 / Regras CCEE',dica:'No ACL, estes encargos são pagos separadamente da energia. Hospitais públicos devem ter dotação específica para cada componente.'},
+      {id:'o5',imp:'MÉDIO',txt:'Há procedimento previsto para gestão de desvios de energia e eventual penalização por liquidação no PLD?',ref:'Regras CCEE — Módulo 15 — Liquidação Financeira',dica:'Definir: responsável pelo monitoramento, limite de desvio, ação corretiva (ajuste sazonalização, compra emergencial) e responsabilidade financeira.'},
+      {id:'o6',imp:'ALTO',txt:'A equipe técnica responsável pela gestão energética está capacitada para atuar no ambiente ACL?',ref:'Boas práticas — Gestão Pública de Energia',dica:'O ACL exige conhecimento de: contratos de energia, sazonalização, CCEE, medição telemétrica, encargos setoriais e regras de comercialização.'},
+      {id:'o7',imp:'MÉDIO',txt:'O contrato prevê procedimento para retorno ao ACR (migração reversa) em caso de necessidade ou extinção do benefício?',ref:'Art. 124 — Lei 14.133/2021 / REN ANEEL 1000/2021',dica:'Migração reversa pode ser necessária por perda do benefício I5 ou inviabilidade econômica. Prazo de retorno pode ser de 6 a 12 meses.'},
+      {id:'o8',imp:'MÉDIO',txt:'O sistema de faturamento, medição e eventual contestação de faturas está definido entre as partes?',ref:'REN ANEEL 1000/2021 — Faturamento ACL',dica:'No ACL há 2 faturas: (1) comercializador (energia), (2) distribuidora (TUSD/CUSD/encargos). Processo de contestação deve estar no contrato.'},
+    ]
+  },
+  {
+    id:'financeiro',label:'Financeiro-Orçamentário',icon:'💰',peso:.10,color:'#ff5252',
+    desc:'Riscos de adequação orçamentária, fiscal e conformidade com LRF',
+    qs:[
+      {id:'f1',imp:'CRÍTICO',txt:'Há dotação orçamentária prevista e suficiente para cobrir os encargos do ACL durante toda a vigência?',ref:'Art. 105 — Lei 14.133/2021 / LC 101/2000',dica:'Dotação deve cobrir: energia (ACL), TUSD com desconto, CUSD, encargos CCEE. Para plurianuais, verificar consignação em cada LOA.'},
+      {id:'f2',imp:'ALTO',txt:'Os gastos com energia no ACL foram previstos no PPA Governamental e são compatíveis com a LDO vigente?',ref:'Art. 165 CF/88 / Art. 16, §1º — LC 101/2000',dica:'Despesas contínuas plurianuais exigem adequação orçamentária e financeira. Verificar nota de adequação na declaração de compatibilidade.'},
+      {id:'f3',imp:'ALTO',txt:'O contrato possui cláusula de dependência de dotação orçamentária e limite de empenho?',ref:'Art. 105, §2º — Lei 14.133/2021',dica:'Cláusula padrão: execução condicionada à existência de dotação, podendo ser suspenso sem ônus para a Administração. Essencial para PPAs plurianuais.'},
+      {id:'f4',imp:'ALTO',txt:'Foi verificada a compatibilidade da despesa com os limites da Lei de Responsabilidade Fiscal?',ref:'LC 101/2000 — Lei de Responsabilidade Fiscal',dica:'Verificar: limite de despesas, capacidade de endividamento e impacto nas metas fiscais. Órgão de controle financeiro deve emitir parecer.'},
+      {id:'f5',imp:'MÉDIO',txt:'O contrato prevê mecanismo de reequilíbrio econômico-financeiro para ambas as partes?',ref:'Art. 92, V / Art. 124 — Lei 14.133/2021',dica:'O reequilíbrio protege a Administração (contra preço excessivo) e o comercializador (contra alterações unilaterais). Prever: índice, periodicidade, procedimento.'},
+      {id:'f6',imp:'CRÍTICO',txt:'Há emissão de nota de empenho prévia ao início de cada período de execução e antes do faturamento?',ref:'Art. 58 — Lei 4.320/1964 / Art. 105 — Lei 14.133/2021',dica:'Pagamento sem prévio empenho é irregular e pode gerar responsabilidade ao ordenador de despesa. Gestores devem verificar o fluxo mensal de empenho.'},
+      {id:'f7',imp:'ALTO',txt:'O valor estimado do contrato está adequado à modalidade licitatória adotada (limites art. 28)?',ref:'Art. 28 — Lei 14.133/2021',dica:'Verificar se o valor foi calculado corretamente: 12 meses de histórico + encargos + estimativa de variação + prazo total do contrato.'},
+    ]
+  },
+  {
+    id:'controle',label:'Controle & Transparência',icon:'🔍',peso:.05,color:'#22d3ee',
+    desc:'Riscos de conformidade com controle externo e transparência pública',
+    qs:[
+      {id:'c1',imp:'ALTO',txt:'O processo foi submetido a análise prévia do controle interno antes da contratação?',ref:'Art. 169 — Lei 14.133/2021',dica:'O controle interno deve emitir parecer sobre a regularidade do processo. Contratos acima de determinado valor podem exigir consulta ao TCE.'},
+      {id:'c2',imp:'MÉDIO',txt:'Os relatórios de economia gerados pelo comercializador são sistematicamente conferidos e encaminhados ao controle interno?',ref:'Art. 117, §3º — Lei 14.133/2021',dica:'ATENÇÃO: verificar se os relatórios aplicam corretamente o desconto de 50% TUSD para I5. Relatórios que subestimam a economia podem prejudicar a prestação de contas.'},
+      {id:'c3',imp:'MÉDIO',txt:'As informações do contrato e relatórios de execução são publicados no Portal da Transparência do ente?',ref:'Lei 12.527/2011 (LAI) / Art. 174 — Lei 14.133/2021',dica:'Publicar: contrato, aditivos, relatórios de economia, empenhos e pagamentos. Transparência ativa reduz risco de questionamento externo.'},
+      {id:'c4',imp:'MÉDIO',txt:'Há previsão de avaliação periódica (semestral ou anual) dos resultados e economias efetivas do contrato?',ref:'Art. 117 — Lei 14.133/2021',dica:'Relatório de gestão deve comparar economia projetada no ETP vs. economia realizada. Desvios devem ser justificados e eventualmente ensejar revisão.'},
+      {id:'c5',imp:'MÉDIO',txt:'A documentação completa do processo licitatório está organizada, arquivada e disponível para auditoria?',ref:'Art. 72 — Lei 14.133/2021',dica:'Documentação mínima: ETP, TR/PB, edital, ata, habilitação, contrato, garantia, publicações, portarias de designação de gestor/fiscal.'},
+    ]
+  },
+];
+const ALL_TABS = [{id:'dados',label:'Dados do PPA',icon:'📋'},...CATS,{id:'resultado',label:'Resultado',icon:'📊'}];
+const TOTAL_QS = CATS.reduce((s,c)=>s+c.qs.length,0);
+
+// ════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════
+const S = {
+  tab: 'dados',
+  resp: {},       // {qId: 'sim'|'parcial'|'nao'|'na'}
+  hints: new Set(),
+  dados: Object.fromEntries(DADOS_FIELDS.map(f=>[f.k,''])),
+};
+
+// ════════════════════════════════════════════════════
+// SCORING
+// ════════════════════════════════════════════════════
+function catScore(catId){
+  const cat=CATS.find(c=>c.id===catId);
+  let pts=0,max=0;
+  for(const q of cat.qs){
+    const r=S.resp[q.id]; if(!r||r==='na') continue;
+    const o=RESP.find(x=>x.v===r);
+    pts+=o.sc; max+=2;
+  }
+  return max===0?null:Math.round(pts/max*100);
+}
+function globalScore(){
+  let tw=0,ts=0;
+  for(const c of CATS){
+    const s=catScore(c.id);
+    if(s!==null){ts+=s*c.peso;tw+=c.peso;}
+  }
+  return tw===0?null:Math.round(ts/tw);
+}
+function riskLvl(s){
+  if(s===null) return null;
+  if(s<=25) return {lbl:'BAIXO',   c:'#00e676',cls:'risk-low'};
+  if(s<=50) return {lbl:'MODERADO',c:'#ffc107',cls:'risk-mod'};
+  if(s<=75) return {lbl:'ALTO',    c:'#ff9800',cls:'risk-hi'};
+  return           {lbl:'CRÍTICO', c:'#ff5252',cls:'risk-crit'};
+}
+function catAnswered(catId){
+  const cat=CATS.find(c=>c.id===catId);
+  return cat.qs.filter(q=>!!S.resp[q.id]).length;
+}
+
+// ════════════════════════════════════════════════════
+// BUILDERS
+// ════════════════════════════════════════════════════
+function buildBar(pct,color,h){
+  return `<div class="bar" style="height:${h||5}px"><div class="bar-fill" style="width:${pct||0}%;height:100%;background:linear-gradient(90deg,${color}cc,${color});color:${color}"></div></div>`;
+}
+function buildCircle(score,color,size){
+  const sz=size||68,r=sz/2-5,circ=2*Math.PI*r;
+  const fill=score!=null?score:0,dash=fill/100*circ;
+  const num=score!=null?score+'%':'—';
+  return `<div class="score-circle-wrap" style="width:${sz}px;height:${sz}px">
+    <svg width="${sz}" height="${sz}" style="transform:rotate(-90deg)">
+      <circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="5"/>
+      <circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${color}" stroke-width="5"
+        stroke-dasharray="${dash} ${circ}" stroke-linecap="round"
+        style="filter:drop-shadow(0 0 5px ${color}88);transition:stroke-dasharray .6s ease"/>
+    </svg>
+    <div class="score-circle-text">
+      <span class="score-circle-num" style="color:${color};font-size:${sz>60?14:11}px">${num}</span>
+    </div>
+  </div>`;
+}
+function buildBadge(txt,color){
+  return `<span class="badge" style="color:${color};background:${color}18;border-color:${color}44">${txt}</span>`;
+}
+
+function buildHeader(){
+  const gs=globalScore(),rl=riskLvl(gs);
+  const answered=Object.keys(S.resp).length;
+  const pct=Math.round(answered/TOTAL_QS*100);
+  return `<div class="hdr" id="hdr">
+    <div class="hdr-inner">
+      <div class="hdr-icon">⚡</div>
+      <div class="hdr-text">
+        <div class="hdr-eyebrow">Entes Públicos · ACL · Lei 14.133/2021</div>
+        <div class="hdr-title">Analisador de Risco de PPA</div>
+      </div>
+      ${gs!==null?`<div class="hdr-badge ${rl.cls}">
+        <div class="hdr-badge-label">RISCO GLOBAL</div>
+        <div class="hdr-badge-score" style="color:${rl.c}">${gs}%</div>
+        <div class="hdr-badge-level" style="color:${rl.c}">${rl.lbl}</div>
+      </div>`:''}
+    </div>
+    <div class="prog-strip">
+      <div class="prog-bar-wrap"><div class="prog-bar-fill" style="width:${pct}%"></div></div>
+      <span class="prog-label">${answered}/${TOTAL_QS}</span>
+    </div>
+  </div>`;
+}
+
+function buildTabBar(){
+  return `<div class="tabbar" id="tabbar">
+    ${ALL_TABS.map(t=>{
+      const cat=CATS.find(c=>c.id===t.id);
+      const s=cat?catScore(t.id):null;
+      const rl=s!==null?riskLvl(s):null;
+      const active=S.tab===t.id;
+      const color=cat?cat.color:(t.id==='resultado'?'#22d3ee':'#7fa3c0');
+      return `<button class="tab-btn${active?' active':''}" data-tab="${t.id}"
+        style="color:${active?color:'#3d6080'};${active?`border-bottom-color:${color}`:''}" >
+        <span>${t.icon}</span>
+        <span class="tab-label">${t.id==='dados'?'DADOS':t.id==='resultado'?'RESULTADO':t.label.split('-')[0].toUpperCase().substring(0,9)}</span>
+        ${s!==null?`<span class="tab-chip" style="color:${rl.c};background:${rl.c}20">${s}%</span>`:''}
+      </button>`;
+    }).join('')}
+  </div>`;
+}
+
+function buildDadosTab(){
+  return `<div class="section-card">
+    <div class="section-title" style="color:#00e676">📋 Identificação do PPA</div>
+    <div class="form-grid">
+      ${DADOS_FIELDS.map(f=>`<div class="field">
+        <label class="field-label">${f.lbl}</label>
+        ${f.type==='select'
+          ?`<select class="field-select" data-dados="${f.k}" onchange="saveDados(this)">
+              <option value="">Selecionar...</option>
+              ${f.opts.map(o=>`<option value="${o}"${S.dados[f.k]===o?' selected':''}>${o}</option>`).join('')}
+            </select>`
+          :`<input type="${f.type}" class="field-input" data-dados="${f.k}" value="${S.dados[f.k]||''}"
+              placeholder="${f.lbl}" onchange="saveDados(this)">`
+        }
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="notice">
+    ℹ️ <strong>Importante:</strong> Esta ferramenta é instrumento auxiliar de análise técnica. Não substitui a consulta jurídica especializada, o parecer do controle interno ou a análise do órgão de assessoramento jurídico do ente público.
+  </div>`;
+}
+
+function buildCatTab(cat){
+  const s=catScore(cat.id),rl=riskLvl(s);
+  const answered=catAnswered(cat.id);
+  return `
+    <div class="cat-header" style="border-color:${cat.color}25;box-shadow:0 0 24px ${cat.color}12">
+      ${buildCircle(s,cat.color,68)}
+      <div class="cat-header-info">
+        <div class="cat-header-name">
+          <span>${cat.icon}</span><span>${cat.label}</span>
+          ${rl?buildBadge(rl.lbl,rl.c):''}
+        </div>
+        <div class="cat-header-desc">${cat.desc}</div>
+        <div class="cat-header-prog">
+          <div style="flex:1">${buildBar(s,cat.color,4)}</div>
+          <span style="font:400 9px/1 var(--fm);color:var(--txd);white-space:nowrap">${answered}/${cat.qs.length}</span>
+        </div>
+      </div>
+      <div class="cat-header-right">
+        <div class="cat-header-peso-label">PESO</div>
+        <div class="cat-header-peso" style="color:${cat.color}">${Math.round(cat.peso*100)}%</div>
+      </div>
+    </div>
+    ${cat.qs.map(q=>buildQ(q)).join('')}`;
+}
+
+function buildQ(q){
+  const ic=IMPACTO_COLOR[q.imp];
+  const ans=S.resp[q.id];
+  const hintOpen=S.hints.has(q.id);
+  return `<div class="q-card${ans?' answered':''}" id="qc-${q.id}">
+    <div class="q-meta">
+      ${buildBadge(q.imp,ic)}
+      <span class="q-ref">${q.ref}</span>
+    </div>
+    <div class="q-texto">${q.txt}</div>
+    ${hintOpen?`<div class="q-hint"><div class="q-hint-text">💡 ${q.dica}</div></div>`:''}
+    <button class="q-hint-btn" data-hint="${q.id}">${hintOpen?'▲ OCULTAR DICA':'▼ VER DICA'}</button>
+    <div class="q-btns">
+      ${RESP.map(o=>`<button class="q-opt${ans===o.v?' sel':''}" data-qid="${q.id}" data-val="${o.v}"
+        style="color:${ans===o.v?o.c:'#3d6080'};border-color:${ans===o.v?o.c:'#1c3352'};background:${ans===o.v?o.c+'20':'transparent'}"
+        >${o.lbl}</button>`).join('')}
+    </div>
+  </div>`;
+}
+
+function buildResultTab(){
+  const gs=globalScore(),rl=riskLvl(gs);
+  const answered=Object.keys(S.resp).length;
+  const criticos=[];
+  const alertas=[];
+  for(const cat of CATS){
+    for(const q of cat.qs){
+      const r=S.resp[q.id];
+      if(r==='nao'&&q.imp==='CRÍTICO') criticos.push({...q,catLbl:cat.label,catColor:cat.color});
+      if((r==='nao'||r==='parcial')&&q.imp==='ALTO') alertas.push({...q,catLbl:cat.label,catColor:cat.color});
+    }
+  }
+  return `
+    <div class="result-hero" style="border-color:${rl?rl.c+'40':'#1c3352'};box-shadow:0 0 30px ${rl?rl.c+'15':'transparent'}">
+      ${buildCircle(gs,rl?rl.c:'#3d6080',88)}
+      <div class="result-hero-info">
+        <div class="result-hero-eyebrow">SCORE GLOBAL DE RISCO</div>
+        <div class="result-hero-level" style="color:${rl?rl.c:'#7fa3c0'}">${rl?rl.lbl:'INCOMPLETO'}</div>
+        ${S.dados.entidade?`<div class="result-hero-sub">${S.dados.entidade}${S.dados.numContrato?' · Contrato '+S.dados.numContrato:''}</div>`:''}
+        <div class="result-hero-prog">${buildBar(gs,rl?rl.c:'#3d6080',7)}</div>
+        <div class="result-hero-meta">${answered}/${TOTAL_QS} questões · ${criticos.length} itens críticos pendentes</div>
+      </div>
+    </div>
+
+    <div class="cats-grid">
+      ${CATS.map(cat=>{
+        const s=catScore(cat.id),rl2=riskLvl(s);
+        const a=catAnswered(cat.id);
+        return `<div class="cat-result-card" style="border-color:${cat.color}20">
+          <div class="cat-result-top">
+            <div>
+              <div class="cat-result-name">${cat.icon} ${cat.label}</div>
+              <div class="cat-result-peso">Peso: ${Math.round(cat.peso*100)}%</div>
+            </div>
+            <div>
+              <div class="cat-result-score" style="color:${s!==null?rl2.c:'#3d6080'}">${s!==null?s+'%':'—'}</div>
+              ${rl2?buildBadge(rl2.lbl,rl2.c):''}
+            </div>
+          </div>
+          ${buildBar(s,cat.color,4)}
+          <div class="cat-result-count">${a}/${cat.qs.length} respondidas</div>
+        </div>`;
+      }).join('')}
+    </div>
+
+    ${criticos.length?`<div class="alert-section">
+      <div class="alert-section-title" style="color:#ff5252">🚨 Itens Críticos Pendentes (${criticos.length})</div>
+      ${criticos.map(q=>`<div class="alert-item" style="border-color:rgba(255,82,82,.25);background:rgba(255,82,82,.05)">
+        <div class="alert-item-meta">${buildBadge('CRÍTICO','#ff5252')}<span class="alert-item-cat">${q.catLbl}</span></div>
+        <div class="alert-item-q">${q.txt}</div>
+        <div class="alert-item-ref">${q.ref}</div>
+      </div>`).join('')}
+    </div>`:''}
+
+    ${alertas.length?`<div class="alert-section">
+      <div class="alert-section-title" style="color:#fbbf24">⚠️ Pontos de Atenção — Impacto Alto (${alertas.length})</div>
+      ${alertas.map(q=>`<div class="alert-item" style="border-color:rgba(255,193,7,.2);background:rgba(255,193,7,.04)">
+        <div class="alert-item-meta">${buildBadge('ALTO','#fbbf24')}<span class="alert-item-cat">${q.catLbl}</span></div>
+        <div class="alert-item-q">${q.txt}</div>
+        <div class="alert-item-ref">${q.ref}</div>
+      </div>`).join('')}
+    </div>`:''}
+
+    <div class="legend">
+      <div class="legend-title">LEGENDA DE RISCO</div>
+      ${[['BAIXO','#00e676','0–25%','Contratar com monitoramento padrão'],
+         ['MODERADO','#ffc107','26–50%','Regularizar pontos ALTO antes de assinar'],
+         ['ALTO','#ff9800','51–75%','Revisão jurídica e técnica obrigatória'],
+         ['CRÍTICO','#ff5252','76–100%','NÃO CONTRATAR sem resolver itens críticos']
+        ].map(([l,c,r,d])=>`<div class="legend-item">
+          <div class="legend-dot" style="background:${c};box-shadow:0 0 5px ${c}88"></div>
+          <div><span class="legend-lbl" style="color:${c}">${l}</span> <span class="legend-range">${r}</span><div class="legend-desc">${d}</div></div>
+        </div>`).join('')}
+    </div>`;
+}
+
+function buildNavArrows(){
+  const idx=ALL_TABS.findIndex(t=>t.id===S.tab);
+  const prev=idx>0?ALL_TABS[idx-1]:null;
+  const next=idx<ALL_TABS.length-1?ALL_TABS[idx+1]:null;
+  if(!prev&&!next) return '';
+  const cat=next?CATS.find(c=>c.id===next.id):null;
+  const nc=cat?cat.color:'#00e676';
+  return `<div class="nav-arrows">
+    ${prev?`<button class="nav-btn" data-tab="${prev.id}">← ANTERIOR</button>`:'<div></div>'}
+    ${next?`<button class="nav-btn next" data-tab="${next.id}" style="background:linear-gradient(135deg,${nc}cc,${nc});box-shadow:0 0 14px ${nc}40;color:${nc==='#ffc107'||nc==='#a78bfa'?'#000':'#000'}">PRÓXIMO →</button>`:''}
+  </div>`;
+}
+
+function buildContent(){
+  let inner='';
+  if(S.tab==='dados') inner=buildDadosTab();
+  else if(S.tab==='resultado') inner=buildResultTab();
+  else{ const cat=CATS.find(c=>c.id===S.tab); if(cat) inner=buildCatTab(cat); }
+  return `<div class="content">${inner}${buildNavArrows()}</div>`;
+}
+
+function buildFooter(){
+  return `<div style="border-top:1px solid #1c3352;padding:10px 16px;text-align:center;background:var(--surf)">
+    <span style="font:400 9px/1 var(--fm);color:#3d6080;letter-spacing:.06em">FERRAMENTA DE USO INTERNO · NÃO SUBSTITUI PARECER JURÍDICO · Lei 14.133/2021 · REN ANEEL 876/2020 · Regras CCEE</span>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════
+// RENDER
+// ════════════════════════════════════════════════════
+function render(){
+  const root=document.getElementById('root');
+  const sy=window.scrollY;
+  root.innerHTML=buildHeader()+buildTabBar()+buildContent()+buildFooter();
+  window.scrollTo(0,sy);
+  // Scroll active tab into view
+  const active=document.querySelector('.tab-btn.active');
+  if(active) active.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
+}
+
+// Partial render for just the content area (preserves inputs)
+function renderContent(){
+  const hdr=document.getElementById('hdr');
+  const tb=document.getElementById('tabbar');
+  if(hdr) hdr.outerHTML=buildHeader();
+  if(tb) document.getElementById('tabbar').outerHTML=buildTabBar();
+  const content=document.querySelector('.content');
+  if(content){
+    const sy=window.scrollY;
+    content.outerHTML=buildContent()+buildFooter();
+    window.scrollTo(0,sy);
+  } else render();
+}
+
+// ════════════════════════════════════════════════════
+// EVENTS
+// ════════════════════════════════════════════════════
+function saveDados(el){
+  S.dados[el.dataset.dados]=el.value;
+}
+
+document.addEventListener('click',e=>{
+  // Tab switch
+  const tabBtn=e.target.closest('[data-tab]');
+  if(tabBtn){
+    // Save form before switching
+    document.querySelectorAll('[data-dados]').forEach(el=>{ S.dados[el.dataset.dados]=el.value; });
+    S.tab=tabBtn.dataset.tab;
+    render();
+    window.scrollTo(0,0);
+    return;
+  }
+  // Answer button
+  const qBtn=e.target.closest('[data-qid]');
+  if(qBtn){
+    S.resp[qBtn.dataset.qid]=qBtn.dataset.val;
+    renderContent();
+    return;
+  }
+  // Hint toggle
+  const hintBtn=e.target.closest('[data-hint]');
+  if(hintBtn){
+    const qid=hintBtn.dataset.hint;
+    if(S.hints.has(qid)) S.hints.delete(qid); else S.hints.add(qid);
+    // Re-render just the question card
+    const cat=CATS.find(c=>c.qs.some(q=>q.id===qid));
+    if(cat){
+      const q=cat.qs.find(q=>q.id===qid);
+      const card=document.getElementById('qc-'+qid);
+      if(card){ card.outerHTML=buildQ(q); }
+    }
+    return;
+  }
+});
+
+// ════════════════════════════════════════════════════
+// INIT + SERVICE WORKER
+// ════════════════════════════════════════════════════
+render();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js')
+      .then(r=>console.log('SW registrado:',r.scope))
+      .catch(e=>console.log('SW falhou:',e));
+  });
+}
+</script>
+</body>
+</html>
